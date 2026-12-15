@@ -1,14 +1,20 @@
 # envcheck
 
-A lightweight, zero-dependency Python CLI tool that validates `.env` files against `.env.example` so missing or empty environment variables never break production or CI/CD pipelines.
+A lightweight, zero-dependency Python CLI tool that validates `.env` files against `.env.example` so missing, empty, or placeholder environment variables never break production or CI/CD pipelines.
 
 ## Features
-- Detects missing required variables
-- Flags empty values and duplicate keys
-- Warns (or fails in `--strict` mode) on undocumented variables
+- Detects missing required variables and empty values
+- Flags duplicate keys and malformed lines
+- Warns on unchanged placeholder values (`changeme`, `your_api_key`, etc.) and accidental real secrets in `.env.example`
+- Supports `--strict` mode and `--json` output for CI/CD pipelines
+- Ready for `pre-commit` hooks
 - Zero third-party dependencies (Python 3.10+ standard library only)
 
 ## Installation
+
+    pip install envcheck-cli
+
+Or install directly from GitHub:
 
     pip install git+https://github.com/hopilopez3/envcheck.git
 
@@ -17,8 +23,18 @@ A lightweight, zero-dependency Python CLI tool that validates `.env` files again
     # Basic check (.env vs .env.example)
     envcheck
 
-    # Custom paths + strict mode for CI
-    envcheck --env .env.prod --example .env.example --strict
+    # Strict mode + JSON output for CI
+    envcheck --env .env.prod --example .env.example --strict --json
+
+## Pre-commit Hook
+
+Add this to your `.pre-commit-config.yaml`:
+
+    repos:
+      - repo: https://github.com/hopilopez3/envcheck
+        rev: v0.2.0
+        hooks:
+          - id: envcheck
 
 ## Run Tests
 

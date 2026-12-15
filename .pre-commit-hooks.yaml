@@ -1,0 +1,7 @@
+- id: envcheck
+  name: Validate .env against .env.example
+  description: Checks that .env matches .env.example without missing or empty keys.
+  entry: envcheck
+  language: python
+  pass_filenames: false
+  always_run: true

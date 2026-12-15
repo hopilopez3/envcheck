@@ -1,10 +1,21 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from . import __version__
+
+PLACEHOLDER_VALUES = {
+    "changeme",
+    "replace_me",
+    "your_api_key",
+    "your_key_here",
+    "todo",
+    "xxx",
+}
+SECRET_PREFIXES = ("sk-", "ghp_", "github_pat_", "AKIA", "xoxb-")
 
 
 def parse_env_file(path: Path) -> tuple[dict[str, str], list[str], list[int]]:
@@ -73,19 +84,26 @@ def validate_env(
     for dup in env_dups:
         errors.append(f"{env_path}: duplicate key '{dup}'")
 
-    for key in example_vars:
+    for key, ex_val in example_vars.items():
+        if len(ex_val) >= 16 and ex_val.startswith(SECRET_PREFIXES):
+            warnings.append(f"Possible real secret in {example_path} for '{key}'")
+
         if key not in env_vars:
             errors.append(f"Missing required variable: '{key}'")
-        elif not allow_empty and env_vars[key] == "":
-            errors.append(f"Variable '{key}' is empty in {env_path}")
-
-    extra_keys = [k for k in env_vars if k not in example_vars]
-    for key in extra_keys:
-        msg = f"Undocumented variable '{key}' not found in {example_path}"
-        if strict:
-            errors.append(msg)
         else:
-            warnings.append(msg)
+            env_val = env_vars[key]
+            if not allow_empty and env_val == "":
+                errors.append(f"Variable '{key}' is empty in {env_path}")
+            elif env_val.strip().lower() in PLACEHOLDER_VALUES:
+                warnings.append(f"Variable '{key}' in {env_path} still uses a placeholder value")
+
+    for key in env_vars:
+        if key not in example_vars:
+            msg = f"Undocumented variable '{key}' not found in {example_path}"
+            if strict:
+                errors.append(msg)
+            else:
+                warnings.append(msg)
 
     return errors, warnings
 
@@ -112,6 +130,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Allow empty values for defined keys",
     )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Output validation results as JSON (useful for CI/CD)",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
 
@@ -120,11 +143,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if not args.example.is_file():
-        print(f"Error: Template file not found: {args.example}", file=sys.stderr)
-        return 2
-    if not args.env.is_file():
-        print(f"Error: Environment file not found: {args.env}", file=sys.stderr)
+    if not args.example.is_file() or not args.env.is_file():
+        missing = args.example if not args.example.is_file() else args.env
+        msg = f"File not found: {missing}"
+        if args.json:
+            print(json.dumps({"ok": False, "errors": [msg], "warnings": []}, indent=2))
+        else:
+            print(f"Error: {msg}", file=sys.stderr)
         return 2
 
     errors, warnings = validate_env(
@@ -133,6 +158,17 @@ def main(argv: list[str] | None = None) -> int:
         strict=args.strict,
         allow_empty=args.allow_empty,
     )
+
+    if args.json:
+        payload = {
+            "ok": len(errors) == 0,
+            "env": str(args.env),
+            "example": str(args.example),
+            "errors": errors,
+            "warnings": warnings,
+        }
+        print(json.dumps(payload, indent=2))
+        return 1 if errors else 0
 
     for warning in warnings:
         print(f"WARNING: {warning}")

@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "envcheck-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "Zero-dependency CLI to validate .env files against .env.example in local dev and CI."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [{ name = "hopilopez3" }]
-keywords = ["dotenv", "env", "cli", "validation", "ci"]
+keywords = ["dotenv", "env", "cli", "validation", "ci", "pre-commit"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

@@ -1,5 +1,10 @@
 # envcheck
 
+[![CI](https://github.com/hopilopez3/envcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/hopilopez3/envcheck/actions)
+[![PyPI version](https://img.shields.io/pypi/v/hopi-envcheck.svg)](https://pypi.org/project/hopi-envcheck/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+
 A lightweight, zero-dependency Python CLI tool that validates `.env` files against `.env.example` so missing, empty, or placeholder environment variables never break production or CI/CD pipelines.
 
 ## Features

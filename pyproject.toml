@@ -3,8 +3,8 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "envcheck-cli"
-version = "0.2.0"
+name = "hopi-envcheck"
+version = "0.2.1"
 description = "Zero-dependency CLI to validate .env files against .env.example in local dev and CI."
 readme = "README.md"
 license = { file = "LICENSE" }

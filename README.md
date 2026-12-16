@@ -12,7 +12,7 @@ A lightweight, zero-dependency Python CLI tool that validates `.env` files again
 
 ## Installation
 
-    pip install envcheck-cli
+    pip install hopi-envcheck
 
 Or install directly from GitHub:
 
@@ -32,7 +32,7 @@ Add this to your `.pre-commit-config.yaml`:
 
     repos:
       - repo: https://github.com/hopilopez3/envcheck
-        rev: v0.2.0
+        rev: v0.2.1
         hooks:
           - id: envcheck
 
